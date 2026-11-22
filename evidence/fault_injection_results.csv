@@ -1,0 +1,13 @@
+scenario,requirement,passed,latency_s,detail,mode,when,commit
+baseline_no_fault,A-REQ-01,1,,no fault bit with healthy AFE,HARDWARE /dev/ttyUSB0,2026-11-21T21:27:33,no-git
+cell_voltages_match_profile,A-CAN-01,1,,all 12 cells equal the simulator table,HARDWARE /dev/ttyUSB0,2026-11-21T21:27:33,no-git
+status_period_and_alive,A-CAN-02,1,,"29 frames, alive jumps 0, period min/avg/max = 98/101/104 ms (serial)",HARDWARE /dev/ttyUSB0,2026-11-21T21:27:33,no-git
+inject_overvoltage,A-REQ-01,1,0.226,Fault_OV after 226 ms (includes serial latency),HARDWARE /dev/ttyUSB0,2026-11-21T21:27:33,no-git
+inject_undervoltage_step9,A-REQ-01,1,0.312,Fault_UV after 312 ms (includes serial latency),HARDWARE /dev/ttyUSB0,2026-11-21T21:27:33,no-git
+inject_overtemperature,A-REQ-02,1,0.313,Fault_OT after 313 ms (includes serial latency),HARDWARE /dev/ttyUSB0,2026-11-21T21:27:33,no-git
+inject_open_wire,A-REQ-03,1,0.313,Fault_OpenWire after 313 ms (includes serial latency),HARDWARE /dev/ttyUSB0,2026-11-21T21:27:33,no-git
+inject_bad_pec,A-REQ-04,1,0.313,Fault_CommLoss after 313 ms (includes serial latency),HARDWARE /dev/ttyUSB0,2026-11-21T21:27:33,no-git
+inject_silence,A-REQ-04,1,0.306,Fault_CommLoss after 306 ms (includes serial latency),HARDWARE /dev/ttyUSB0,2026-11-21T21:27:33,no-git
+balancing_mask,A-REQ-05,1,,"mask 0xFF7, expected 0xFF7",HARDWARE /dev/ttyUSB0,2026-11-21T21:27:33,no-git
+fault_latched_until_clear,A-CAN-03,1,,"latched, cleared by 0x7F1 key 0xA5",HARDWARE /dev/ttyUSB0,2026-11-21T21:27:33,no-git
+stuck_cell_observable_no_flag,A-GAP-STUCK,1,,Cell04 3600->3600 mV while Cell01 3830->3650 mV; fault bit raised: False. No stuck-cell detection in the BMS yet (known gap).,HARDWARE /dev/ttyUSB0,2026-11-21T21:27:33,no-git

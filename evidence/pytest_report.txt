@@ -1,0 +1,30 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/oussamabzkr/BMS Cell Monitoring & LTC6811/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /
+collecting ... collected 12 items
+
+tests/test_fault_injection.py::test_scenario[sc_baseline] PASSED         [  8%]
+tests/test_fault_injection.py::test_scenario[sc_cells] PASSED            [ 16%]
+tests/test_fault_injection.py::test_scenario[sc_period] PASSED           [ 25%]
+tests/test_fault_injection.py::test_scenario[sc_ov] PASSED               [ 33%]
+tests/test_fault_injection.py::test_scenario[sc_uv] PASSED               [ 41%]
+tests/test_fault_injection.py::test_scenario[sc_ot] PASSED               [ 50%]
+tests/test_fault_injection.py::test_scenario[sc_ow] PASSED               [ 58%]
+tests/test_fault_injection.py::test_scenario[sc_pec] PASSED              [ 66%]
+tests/test_fault_injection.py::test_scenario[sc_sil] PASSED              [ 75%]
+tests/test_fault_injection.py::test_scenario[sc_bal] PASSED              [ 83%]
+tests/test_fault_injection.py::test_scenario[sc_latch] PASSED            [ 91%]
+tests/test_fault_injection.py::test_scenario[sc_stuck] PASSED            [100%]
+
+=============================== warnings summary ===============================
+home/oussamabzkr/BMS Cell Monitoring & LTC6811/tests/test_fault_injection.py::test_scenario[sc_baseline]
+  /home/oussamabzkr/BMS Cell Monitoring & LTC6811/.venv/lib/python3.14/site-packages/can/interface.py:137: DeprecationWarning: The 'ttyBaudrate' argument is deprecated since python-can v4.5.0, and scheduled for removal in python-can v5.0.0. Use 'tty_baudrate' instead.
+    bus = cls(channel, **kwargs)
+
+.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py:487
+  /home/oussamabzkr/BMS Cell Monitoring & LTC6811/.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py:487: PytestCacheWarning: could not create cache path /.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/pytest-cache-files-hllo1wq_'
+    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 12 passed, 2 warnings in 31.05s ========================

@@ -1,0 +1,27 @@
+gcc -std=c11 -Wall -Wextra -DHOST_TEST -Ibms_master/Core/Inc  tests/test_can.c bms_master/Core/Src/can_timing.c bms_master/Core/Src/bms_can_pack.c -o tests/test_can
+cd tests && ./test_can && cd .. && mv tests/frames.txt .
+timing:
+  16 MHz : BRP=2 tq=16 BS1=13 BS2=2 SJW=2
+  42 MHz : BRP=6 tq=14 BS1=11 BS2=2 SJW=2
+  36 MHz : BRP=6 tq=12 BS1=9 BS2=2 SJW=2
+  old driver at 16 MHz would give 190476 bit/s
+pack:
+ALL PASS
+python3 tools/check_dbc.py dbc/bms.dbc frames.txt
+DBC cross-check: PASS
+gcc -std=c11 -Wall -Wextra -DHOST_TEST -Ibms_master/Core/Inc  tests/test_a9_a10.c bms_master/Core/Src/timing_dwt.c bms_master/Core/Src/bms_control.c -o tests/test_a9_a10
+./tests/test_a9_a10
+a9/a10 C tests: ALL PASS
+python3 tests/fi_core.py --fake --out-dir /tmp/fi_fake
+PASS baseline_no_fault                  A-REQ-01     no fault bit with healthy AFE
+PASS cell_voltages_match_profile        A-CAN-01     all 12 cells equal the simulator table
+PASS status_period_and_alive            A-CAN-02     30 frames, alive jumps 0, period min/avg/max = 100/100/100 ms (serial)
+PASS inject_overvoltage                 A-REQ-01     Fault_OV after 300 ms (includes serial latency)
+PASS inject_undervoltage_step9          A-REQ-01     Fault_UV after 300 ms (includes serial latency)
+PASS inject_overtemperature             A-REQ-02     Fault_OT after 300 ms (includes serial latency)
+PASS inject_open_wire                   A-REQ-03     Fault_OpenWire after 300 ms (includes serial latency)
+PASS inject_bad_pec                     A-REQ-04     Fault_CommLoss after 300 ms (includes serial latency)
+PASS inject_silence                     A-REQ-04     Fault_CommLoss after 300 ms (includes serial latency)
+PASS balancing_mask                     A-REQ-05     mask 0xFF7, expected 0xFF7
+PASS fault_latched_until_clear          A-CAN-03     latched, cleared by 0x7F1 key 0xA5
+PASS stuck_cell_observable_no_flag      A-GAP-STUCK  Cell04 3600->3600 mV while Cell01 3830->3650 mV; fault bit raised: False. No stuck-cell detection in the BMS yet (known gap).

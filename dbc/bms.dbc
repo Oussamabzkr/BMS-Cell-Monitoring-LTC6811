@@ -1,0 +1,69 @@
+VERSION ""
+
+NS_ :
+
+BS_:
+
+BU_: BMS AFE Tester
+
+BO_ 512 BMS_Status: 8 BMS
+ SG_ AliveCounter : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ Bal_C9 : 4|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Bal_C10 : 5|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Bal_C11 : 6|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Bal_C12 : 7|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Fault_OV : 8|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Fault_UV : 9|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Fault_OT : 10|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Fault_OpenWire : 11|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Fault_CommLoss : 12|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ SOC : 16|8@1+ (0.5,0) [0|100] "%" Vector__XXX
+ SG_ CellMin : 24|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+ SG_ CellMax : 40|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+ SG_ Bal_C1 : 56|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Bal_C2 : 57|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Bal_C3 : 58|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Bal_C4 : 59|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Bal_C5 : 60|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Bal_C6 : 61|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Bal_C7 : 62|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Bal_C8 : 63|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 513 BMS_Cells_1: 8 BMS
+ SG_ Cell01 : 0|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+ SG_ Cell02 : 16|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+ SG_ Cell03 : 32|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+ SG_ Cell04 : 48|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+
+BO_ 514 BMS_Cells_2: 8 BMS
+ SG_ Cell05 : 0|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+ SG_ Cell06 : 16|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+ SG_ Cell07 : 32|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+ SG_ Cell08 : 48|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+
+BO_ 515 BMS_Cells_3: 8 BMS
+ SG_ Cell09 : 0|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+ SG_ Cell10 : 16|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+ SG_ Cell11 : 32|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+ SG_ Cell12 : 48|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+
+BO_ 2032 AFE_Control: 2 Tester
+ SG_ AFE_FaultMode : 0|8@1+ (1,0) [0|6] "" AFE
+ SG_ AFE_ProfileHold : 8|8@1+ (1,0) [0|255] "" AFE
+
+BO_ 2033 BMS_Control: 1 Tester
+ SG_ BMS_ClearKey : 0|8@1+ (1,0) [0|255] "" BMS
+
+CM_ BO_ 2032 "0x7F0 to the AFE simulator: fault mode 0 none,1 bad PEC,2 stuck cell,3 open wire,4 silence,5 over-temp,6 over-voltage. ProfileHold 0..9 freezes the discharge step, 255 runs.";
+CM_ BO_ 2033 "0x7F1 to the BMS master: key 0xA5 clears latched faults.";
+
+CM_ BO_ 512 "BMS status, cycle 100 ms. Alive counter increments by 1 modulo 16 each cycle.";
+CM_ BO_ 513 "Cells 1-4, cycle 100 ms";
+CM_ BO_ 514 "Cells 5-8, cycle 100 ms";
+CM_ BO_ 515 "Cells 9-12, cycle 100 ms";
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_ "GenMsgCycleTime" BO_ 512 100;
+BA_ "GenMsgCycleTime" BO_ 513 100;
+BA_ "GenMsgCycleTime" BO_ 514 100;
+BA_ "GenMsgCycleTime" BO_ 515 100;
