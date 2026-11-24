@@ -99,66 +99,9 @@ sequenceDiagram
     M->>M: Compute OV/UV, Open-Wire & Passive Balancing Mask
     M->>S: Pull CS HIGH
 ```
-
 ---
 
-## 3. BMS Diagnostic State Machine
-
-```mermaid
-stateDiagram-v2
-    [*] --> INIT: Power On / Reset
-
-    state INIT {
-        [*] --> Clock_Setup
-        Clock_Setup --> Reg_Init: Enable APB1/APB2 Clocks
-        Reg_Init --> Self_Test: Configure SPI1 & bxCAN1
-        Self_Test --> [*]: Loopback Pass
-    }
-
-    INIT --> NORMAL_ACQUISITION: Initialize 100 ms Trigger
-
-    state NORMAL_ACQUISITION {
-        [*] --> Read_SPI: Trigger LTC6811 ADCV
-        Read_SPI --> Verify_PEC: Fetch 12 Cell Voltages
-        Verify_PEC --> Evaluate_Limits: PEC15 Valid
-    }
-
-    NORMAL_ACQUISITION --> FAULT_DEBOUNCE: PEC Mismatch OR Open-Wire Detected
-    NORMAL_ACQUISITION --> VOLTAGE_FAULT: Cell > 4.2V (OV) OR Cell < 2.8V (UV)
-    NORMAL_ACQUISITION --> COMM_LOSS: SPI Response Timeout (> 3 Cycles)
-
-    state FAULT_DEBOUNCE {
-        [*] --> Increment_Counter
-        Increment_Counter --> Filter_Window
-        Filter_Window --> Latch_Fault: Fault Persists >= 3 Cycles
-        Filter_Window --> NORMAL_ACQUISITION: Fault Cleared (Transient Spike)
-    }
-
-    state VOLTAGE_FAULT {
-        [*] --> Assert_OV_UV_Bit
-        Assert_OV_UV_Bit --> Disable_Balancing: Inhibit Discharge Trimming
-    }
-
-    state COMM_LOSS {
-        [*] --> Assert_CommLoss_Bit
-        Assert_CommLoss_Bit --> Emergency_Safety: Lock Pack Telemetry
-    }
-
-    FAULT_DEBOUNCE --> FAULT_BROADCAST: Fault Latched
-    VOLTAGE_FAULT --> FAULT_BROADCAST
-    COMM_LOSS --> FAULT_BROADCAST
-
-    state FAULT_BROADCAST {
-        [*] --> Pack_CAN_0x203: Update Fault Bitmask
-        Pack_CAN_0x203 --> Transmit_CAN: Send Frame 0x203 over bxCAN1
-    }
-
-    FAULT_BROADCAST --> NORMAL_ACQUISITION: Reset Command / Clear Fault
-```
-
----
-
-## 4. HIL Automated Validation & Fault-Injection Pipeline
+## 3. HIL Automated Validation & Fault-Injection Pipeline
 
 ```mermaid
 flowchart LR
