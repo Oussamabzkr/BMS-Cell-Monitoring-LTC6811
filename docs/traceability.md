@@ -4,17 +4,17 @@ Run: 2026-11-21T21:27:33, commit no-git, target: **HARDWARE /dev/ttyUSB0**
 
 | Requirement | Text | Test(s) | Result |
 |---|---|---|---|
-| A-REQ-01 | Over-voltage (>= 4200 mV) and under-voltage (<= 3000 mV) detected after 3 cycles | baseline_no_fault, inject_overvoltage, inject_undervoltage_step9 | PASS |
-| A-REQ-02 | Over-temperature (aux channel >= 4000 mV) detected after 3 cycles | inject_overtemperature | PASS |
-| A-REQ-03 | Open wire (cell reading >= 6000 mV) detected after 3 cycles, not reported as over-voltage | inject_open_wire | PASS |
-| A-REQ-04 | Communication loss (bad PEC or no answer) detected after 3 cycles | inject_bad_pec, inject_silence | PASS |
-| A-REQ-05 | Passive balancing: cell above 3800 mV and more than 50 mV above the minimum | balancing_mask | PASS |
-| A-REQ-06 | (text from your requirements table - no test yet) | - | **NOT COVERED** |
-| A-REQ-07 | (text from your requirements table - no test yet) | - | **NOT COVERED** |
-| A-CAN-01 | BMS_Status and cell frames carry the measured cell voltages (mV) | cell_voltages_match_profile | PASS |
-| A-CAN-02 | BMS_Status published every 100 ms with an alive counter that increments modulo 16 | status_period_and_alive | PASS |
-| A-CAN-03 | Faults are latched on CAN until a clear command is received | fault_latched_until_clear | PASS |
-| A-GAP-STUCK | (gap documented by a test) | stuck_cell_observable_no_flag | PASS |
+| REQ-01 | Over-voltage (>= 4200 mV) and under-voltage (<= 3000 mV) detected after 3 cycles | baseline_no_fault, inject_overvoltage, inject_undervoltage_step9 | PASS |
+| REQ-02 | Over-temperature (aux channel >= 4000 mV) detected after 3 cycles | inject_overtemperature | PASS |
+| REQ-03 | Open wire (cell reading >= 6000 mV) detected after 3 cycles, not reported as over-voltage | inject_open_wire | PASS |
+| REQ-04 | Communication loss (bad PEC or no answer) detected after 3 cycles | inject_bad_pec, inject_silence | PASS |
+| REQ-05 | Passive balancing: cell above 3800 mV and more than 50 mV above the minimum | balancing_mask | PASS |
+| REQ-06 | (text from your requirements table - no test yet) | - | **NOT COVERED** |
+| REQ-07 | (text from your requirements table - no test yet) | - | **NOT COVERED** |
+| CAN-01 | BMS_Status and cell frames carry the measured cell voltages (mV) | cell_voltages_match_profile | PASS |
+| CAN-02 | BMS_Status published every 100 ms with an alive counter that increments modulo 16 | status_period_and_alive | PASS |
+| CAN-03 | Faults are latched on CAN until a clear command is received | fault_latched_until_clear | PASS |
+| GAP-STUCK | (gap documented by a test) | stuck_cell_observable_no_flag | PASS |
 
 ## Details
 
