@@ -1,11 +1,5 @@
 # STM32 BMS Cell Monitoring & LTC6811 HIL Test Bench
 
-![Host Unit Tests](https://github.com/oussamabouzakoura/stm32-bms-ltc6811-hil/actions/workflows/ci.yml/badge.svg)
-[![Target MCU](https://img.shields.io/badge/Master-STM32F407VET6-blue)](#hardware-architecture)
-[![HIL Node](https://img.shields.io/badge/AFE_Sim_%26_Gateway-STM32F103C8T6-blue)](#hardware-architecture)
-[![CAN Bus](https://img.shields.io/badge/CAN_2.0B-500_kbit%2Fs-orange)](#can-bus-protocol--dbc)
-[![Compliance](https://img.shields.io/badge/Standards-ISO_26262_Principles-green)](#bms-diagnostic-state-machine)
-
 A bare-metal **Battery Management System (BMS) Cell Monitoring firmware** built for **STM32F407**, implementing the **LTC6811** SPI protocol with 15-bit **PEC CRC** verification and **500 kbit/s CAN** telemetry. The architecture is validated in a dual-MCU Hardware-in-the-Loop (HIL) environment against an **STM32F103 AFE Simulator & SLCAN Gateway** backed by an automated **Python/`pytest` fault-injection suite**.
 
 ---
@@ -36,11 +30,11 @@ To adhere to industry transparency standards, the implementation scope is catego
 |   +--------------------------+                         +--------------------------+   |
 |   |   STM32F407VET6 MASTER   |                         |  STM32F103C8T6 GATEWAY   |   |
 |   |                          |                         |                          |   |
-|   |  - Core: Cortex-M4F      |    SPI1 (Mode 3)       |  - AFE Simulator Engine  |   |
-|   |  - Clock: 168 MHz        |  - SCK  : PB3 (AF5)    |  - SLCAN UART Bridge     |   |
-|   |  - APB1 : 42 MHz         |  - MISO : PB4 (AF5)    |  - SPI Slave (Mode 3)    |   |
-|   |                          |  - MOSI : PB5 (AF5)    |                          |   |
-|   |  - SPI Driver (Reg-level)|  - CS   : PB7 (GPIO)   |  - Pinout: PA5(SCK),     |   |
+|   |  - Core: Cortex-M4F      |    SPI1 (Mode 3)        |  - AFE Simulator Engine  |   |
+|   |  - Clock: 168 MHz        |  - SCK  : PB3 (AF5)     |  - SLCAN UART Bridge     |   |
+|   |  - APB1 : 42 MHz         |  - MISO : PB4 (AF5)     |  - SPI Slave (Mode 3)    |   |
+|   |                          |  - MOSI : PB5 (AF5)     |                          |   |
+|   |  - SPI Driver (Reg-level)|  - CS   : PB7 (GPIO)    |  - Pinout: PA5(SCK),     |   |
 |   |  - PEC15 CRC Engine      | <---------------------> |    PA6(MISO), PA7(MOSI), |   |
 |   |  - BMS State Machine     |                         |    PA4(CS)               |   |
 |   +------------+-------------+                         +------------+-------------+   |
@@ -48,10 +42,10 @@ To adhere to industry transparency standards, the implementation scope is catego
 |                | PB8 (RX) / PB9 (TX)                                | PA11 (RX) / PA12 (TX)
 |                v                                                    v                 |
 |   +--------------------------+                         +--------------------------+   |
-|   |  SN65HVD230 Transceiver  |                         |  SN65HVD230 Transceiver  |   |
+|   |     CAN Transceiver      |                         |      CAN Transceiver     |   |
 |   +------------+-------------+                         +------------+-------------+   |
 |                |                                                    |                 |
-|                +============ Differential CAN Bus (500 kbps) ========+                 |
+|                +============ Differential CAN Bus (500 kbps) ========+                |
 |                              - CANH / CANL Differential Pair                          |
 |                              - 120 Ohm Termination Resistors                          |
 |                                                                     |                 |
@@ -110,13 +104,13 @@ Telemetry frames are packed according to `dbc/bms.dbc` and broadcast every **100
 
 ## 4. Verification & Validation Framework
 
-### Step A9: Automated HIL Fault Injection (`tests/`, `tools/`)
+### Automated HIL Fault Injection (`tests/`, `tools/`)
 The test bench automates fault verification via physical CAN frames using Linux SocketCAN:
 * `tests/fi_core.py`: Python engine for commanding fault states on the AFE simulator and monitoring frame `0x203`.
 * `tests/test_fault_injection.py`: `pytest` suite enforcing pass/fail criteria on PEC corruptions, open-wire conditions, cell voltage threshold breaches, and comm-loss timeouts.
 * `tools/check_dbc.py` & `tools/check_evidence.py`: Automated sanity checks enforcing strict alignment between C frame structures (`bms_can_pack.c`) and `dbc/bms.dbc`.
 
-### Step A10: Deterministic Execution Profiling (`timing_dwt.c`)
+### Deterministic Execution Profiling (`timing_dwt.c`)
 To guarantee execution within the **100 ms** cyclic budget, the BMS Master uses the ARM Cortex-M4 DWT (Data Watchpoint and Trace) cycle counter to profile real-time execution:
 
 $$\text{Execution Time (ms)} = \frac{\text{DWT Cycles}}{\text{168,000,000 Hz}} \times 1000$$
@@ -124,12 +118,6 @@ $$\text{Execution Time (ms)} = \frac{\text{DWT Cycles}}{\text{168,000,000 Hz}} \
 * **12-Cell SPI Acquisition & PEC Check:** Measured via DWT cycles (logged in `docs/measurements_A10.md`).
 * **Debounce & Balancing Processing:** Evaluated every 100 ms.
 * **CAN Frame Packing & Transmission Queue:** $< 5\text{ }\mu\text{s}$ per frame.
-
-### Step A11: Continuous Integration & Host Testing
-Every push to the repository automatically triggers the GitHub Actions CI workflow (`.github/workflows/ci.yml`), which compiles and runs native host C unit tests using `gcc` and `make test`:
-* **`tests/test_can.c`**: Validates DBC packing/unpacking and bit-shifting logic.
-* **`tests/test_a9_a10.c`**: Validates PEC15 test vectors against datasheet specifications.
-* **`Core/Src/pec15.c`**: Validates host-side CRC lookup table integrity.
 
 ---
 
@@ -156,27 +144,3 @@ candump -tz can0
 pytest -v tests/test_fault_injection.py | tee evidence/pytest_report.txt
 python3 tools/check_evidence.py
 ```
-
----
-
-## 6. Repository Layout
-
-```text
-├── .github/
-│   └── workflows/
-│       └── ci.yml               # Automated CI workflow running host unit tests
-├── bms_master/                  # STM32F407VET6 CubeIDE project (BMS Master node)
-│   └── Core/
-│       ├── Inc/                 # Drivers (SPI, CAN, LTC6811, PEC15, DWT, Application)
-│       └── Src/                 # Bare-metal register-level implementation
-├── afe_sim/                     # STM32F103C8T6 CubeIDE project (AFE Simulator + Gateway)
-│   └── Core/
-│       ├── Inc/                 # SPI Slave, AFE Lookup Tables, SLCAN Bridge
-│       └── Src/                 # Emulation engine & UART protocol translator
-├── dbc/                         # Network matrix definition (bms.dbc)
-├── docs/                        # Architecture specs, data flow, and timing measurement logs
-├── evidence/                    # Test reports, hardware setup guides, and verification logs
-├── tests/                       # C host unit tests and Python pytest fault injection scripts
-├── tools/                       # Evidence validation and DBC consistency checking scripts
-└── Makefile                     # Host-side C build and unit test runner
-```# BMS-Cell-Monitoring-LTC6811
